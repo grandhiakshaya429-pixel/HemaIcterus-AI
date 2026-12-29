@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HemaIcterus AI — Anemia &amp; Jaundice Detection</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-2: #1a2438;
+      --border: #26334d;
+      --text: #e5edf7;
+      --muted: #93a4be;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --low: #22c55e;
+      --mod: #f59e0b;
+      --high: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.65rem;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #38bdf8, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 0.92rem; }
+    .badge {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .tab-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.2));
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: rgba(17, 24, 39, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.12rem;
+      color: #f8fafc;
+    }
+    .dropzone {
+      border: 2px dashed #36496b;
+      border-radius: 14px;
+      padding: 26px 18px;
+      text-align: center;
+      cursor: pointer;
+      background: rgba(26, 36, 56, 0.45);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.08);
+    }
+    .dropzone input { display: none; }
+    .btn {
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      color: #fff;
+      border: none;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { border-color: var(--accent); }
+    .preview-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .preview-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+    .preview-box img {
+      max-width: 100%;
+      max-height: 190px;
+      border-radius: 8px;
+      object-fit: contain;
+    }
+    .preview-box small { display: block; margin-top: 6px; color: var(--muted); }
+    .result-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .metric-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .metric-card .label { font-size: 0.82rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .metric-card .value { font-size: 1.5rem; font-weight: 700; margin: 6px 0; }
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .pill.Low { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+    .pill.Moderate { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .pill.High { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+    .pill.Not { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+    .bar-bg {
+      height: 8px;
+      border-radius: 999px;
+      background: #0f172a;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+    textarea, input[type="number"], select {
+      width: 100%;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr 1fr; } }
+    .field label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      margin-top: 10px;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .status-High { color: #f87171; font-weight: 700; }
+    .status-Low { color: #fbbf24; font-weight: 700; }
+    .status-Normal { color: #4ade80; font-weight: 600; }
+    .status-Missing { color: #64748b; }
+    .disclaimer {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      color: #fde68a;
+      font-size: 0.81rem;
+    }
+    .hidden { display: none !important; }
+    ul.findings { padding-left: 18px; margin: 8px 0; color: #cbd5e1; font-size: 0.88rem; }
+    ul.findings li { margin-bottom: 6px; }
+    .presets { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 12px; }
+
+    /* HemaIcterus AI visual refresh — keeps existing API hooks and JS IDs intact */
+    :root {
+      --bg: #f4f8fc;
+      --panel: #ffffff;
+      --panel-2: #f1f6fb;
+      --border: #dce6f0;
+      --text: #172b4d;
+      --muted: #64748b;
+      --accent: #087e8b;
+      --accent-2: #2563eb;
+      --low: #16845b;
+      --mod: #b7791f;
+      --high: #c2414b;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background:
+        radial-gradient(ellipse at 85% 0%, rgba(8,126,139,.09), transparent 34rem),
+        linear-gradient(180deg, #f8fbfe 0%, #f1f6fb 100%);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .container { max-width: 1320px; padding: 34px 28px 64px; }
+    header {
+      position: relative;
+      align-items: center;
+      padding: 28px 30px;
+      margin-bottom: 26px;
+      border: 1px solid #dbe7ef;
+      border-radius: 22px;
+      background: linear-gradient(115deg, #ffffff 0%, #f0f8fa 100%);
+      box-shadow: 0 12px 32px rgba(26, 54, 82, .07);
+    }
+    .brand h1 {
+      font-size: clamp(1.8rem, 3vw, 2.45rem);
+      letter-spacing: -.045em;
+      background: linear-gradient(100deg, #075e68, #1976a5);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand p { max-width: 760px; margin-top: 9px; color: #60758b; font-size: .98rem; }
+    .badge {
+      color: #086b72;
+      background: #e4f5f3;
+      border: 1px solid #b9e4df;
+      padding: 9px 14px;
+      white-space: nowrap;
+    }
+    .tabs {
+      position: sticky;
+      top: 10px;
+      z-index: 5;
+      gap: 9px;
+      padding: 9px;
+      margin-bottom: 22px;
+      border: 1px solid #dce6f0;
+      border-radius: 16px;
+      background: rgba(255,255,255,.9);
+      box-shadow: 0 8px 24px rgba(26,54,82,.06);
+      backdrop-filter: blur(12px);
+    }
+    .tab-btn {
+      flex: 1 1 auto;
+      color: #53677d;
+      background: transparent;
+      border-color: transparent;
+      border-radius: 11px;
+      padding: 12px 16px;
+      font-size: .9rem;
+    }
+    .tab-btn:hover { background: #f0f6fa; color: #075e68; }
+    .tab-btn.active {
+      color: #075e68;
+      background: #e5f4f3;
+      border-color: #b8dfdc;
+      box-shadow: inset 0 0 0 1px rgba(8,126,139,.04);
+    }
+    .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+    .card {
+      min-width: 0;
+      padding: 26px;
+      background: rgba(255,255,255,.96);
+      border: 1px solid #dce6f0;
+      border-radius: 19px;
+      box-shadow: 0 10px 28px rgba(26,54,82,.055);
+    }
+    .card h2 { color: #183653; font-size: 1.22rem; letter-spacing: -.02em; }
+    .card p { line-height: 1.65; }
+    .dropzone {
+      display: flex;
+      min-height: 190px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 18px;
+      padding: 30px 20px !important;
+      color: #164e63;
+      background: linear-gradient(145deg, #f7fcfd, #eef7fb);
+      border: 2px dashed #9acbd0;
+      border-radius: 16px;
+      transition: .2s ease;
+    }
+    .dropzone::before {
+      content: "↑";
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      color: #087e8b;
+      background: #dff3f1;
+      font-size: 1.55rem;
+      font-weight: 700;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: #087e8b;
+      background: #eaf8f7;
+      transform: translateY(-1px);
+    }
+    .dropzone div:first-of-type { color: #17465c; font-size: 1rem !important; }
+    .dropzone div { line-height: 1.5; }
+    .btn {
+      min-height: 44px;
+      justify-content: center;
+      padding: 12px 19px;
+      color: #fff;
+      background: linear-gradient(110deg, #087e8b, #176fa0);
+      border-radius: 11px;
+      box-shadow: 0 6px 14px rgba(8,126,139,.17);
+      transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 9px 18px rgba(8,126,139,.22); }
+    .btn:disabled { background: #aab9c8; box-shadow: none; }
+    .btn-secondary {
+      color: #28546b;
+      background: #f0f7fa;
+      border: 1px solid #d5e5ed;
+      border-radius: 9px;
+      padding: 9px 12px;
+    }
+    .btn-secondary:hover { color: #075e68; background: #e5f4f3; border-color: #9acbd0; }
+    .preview-row { gap: 14px; }
+    .preview-box {
+      background: #f5f9fc;
+      border: 1px solid #dce6f0;
+      border-radius: 13px;
+      padding: 12px;
+    }
+    .preview-box img { max-height: 220px; }
+    .preview-box small { color: #60758b; }
+    .metric-card {
+      background: linear-gradient(145deg, #f8fbfd, #eff6f9);
+      border: 1px solid #dce8ee;
+      border-radius: 14px;
+      padding: 17px;
+    }
+    .metric-card .label { color: #60758b; font-weight: 700; }
+    .metric-card .value { color: #163e56; font-size: 1.8rem; }
+    .pill.Low { background: #e3f5ec; color: #16734f; }
+    .pill.Moderate { background: #fff4dc; color: #946315; }
+    .pill.High { background: #fdebed; color: #b73542; }
+    .pill.Not { background: #e8eef4; color: #526579; }
+    .bar-bg { background: #dfe8ef; }
+    textarea, input[type="number"], select {
+      color: #1c344b;
+      background: #fbfdff;
+      border: 1px solid #cfdde8;
+      border-radius: 10px;
+      padding: 11px 12px;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    textarea:focus, input[type="number"]:focus, select:focus {
+      border-color: #2696a0;
+      box-shadow: 0 0 0 3px rgba(8,126,139,.12);
+    }
+    textarea { resize: vertical; min-height: 120px; }
+    .form-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+    .field label { color: #536b80; font-weight: 600; font-size: .78rem; }
+    table { overflow: hidden; border: 1px solid #e0e9f0; border-radius: 12px; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid #e6edf3; }
+    th { color: #526b80; background: #f3f8fb; }
+    td { color: #30485e; }
+    .status-High { color: #b73542; }
+    .status-Low { color: #946315; }
+    .status-Normal { color: #16734f; }
+    .disclaimer {
+      color: #805b18;
+      background: #fff8e8;
+      border: 1px solid #f1dfb4;
+      border-radius: 12px;
+      padding: 13px 15px;
+      line-height: 1.55;
+    }
+    ul.findings { color: #425b70; line-height: 1.6; }
+    hr { border: 0; border-top: 1px solid #e3ebf1 !important; }
+    a { color: #087e8b; }
+    #eyeResultEmpty, #labResultEmpty {
+      padding: 18px;
+      border: 1px dashed #d5e2eb;
+      border-radius: 12px;
+      background: #f8fbfd;
+      line-height: 1.65;
+    }
+    #metadataContainer { overflow-x: auto; }
+    @media (max-width: 860px) {
+      .container { padding: 20px 15px 44px; }
+      header { padding: 22px; }
+      .grid { grid-template-columns: 1fr; }
+      .tabs { position: static; }
+    }
+    @media (max-width: 600px) {
+      .container { padding: 14px 12px 36px; }
+      header { align-items: flex-start; padding: 19px; }
+      .badge { white-space: normal; }
+      .tabs { display: grid; grid-template-columns: 1fr; }
+      .tab-btn { text-align: left; }
+      .card { padding: 19px; }
+      .form-grid { grid-template-columns: 1fr 1fr; }
+      .result-cards { grid-template-columns: 1fr; }
+      table { display: block; overflow-x: auto; white-space: nowrap; }
+    }
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>HemaIcterus AI</h1>
+        <p>Multimodal Anemia &amp; Jaundice Detection using Eye Images (Conjunctiva / Sclera) &amp; Lab Reports (CBC / LFT)</p>
+      </div>
+      
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('eye', this)">1. Eye Image Input</button>
+      <button class="tab-btn" onclick="switchTab('lab', this)">2. Lab Report Input (PDF / Photo / Values)</button>
+    </div>
+
+    <!-- TAB 1: EYE IMAGE -->
+    <section id="tab-eye" class="grid">
+      <div class="card">
+        <h2>Upload Eye Image</h2>
+        <p style="color: var(--muted); font-size: 0.88rem; margin-top: 0;">
+          Upload a clear photo of an eye (lower eyelid pulled gently down for conjunctival pallor, or open eye sclera for icterus/yellowing).
+        </p>
+        <label class="dropzone" id="eyeDropzone">
+          <input type="file" id="eyeFileInput" accept="image/*" />
+          <div style="font-size: 1.05rem; font-weight: 600;">Click or Drop Eye Image Here</div>
+          <div style="color: var(--muted); font-size: 0.82rem; margin-top: 6px;">Supports JPG, PNG, WEBP</div>
+        </label>
+        <div id="eyePreviewRow" class="preview-row hidden">
+          <div class="preview-box">
+            <img id="eyeOrigPreview" alt="Original eye" />
+            <small>Uploaded Eye Image</small>
+          </div>
+          <div class="preview-box">
+            <img id="eyeRoiPreview" alt="ROI overlay" />
+            <small>Auto ROI (Crimson: Conjunctiva, Amber: Sclera)</small>
+          </div>
+        </div>
+        <button class="btn" id="analyzeEyeBtn" disabled onclick="analyzeEye()">Analyze Eye Image</button>
+      </div>
+
+      <div class="card" id="eyeResultCard">
+        <h2>Eye Screening Results</h2>
+        <div id="eyeResultEmpty" style="color: var(--muted); font-size: 0.9rem;">
+          Upload an eye image and click <strong>Analyze Eye Image</strong> to view Anemia &amp; Jaundice screening scores and colorimetric diagnostics.
+        </div>
+        <div id="eyeResultBody" class="hidden"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LAB REPORT -->
+    <section id="tab-lab" class="grid hidden">
+      <div class="card">
+        <h2>Upload or Enter Lab Report</h2>
+        <p style="color: var(--muted); font-size: 0.86rem; margin-top: 0;">
+          Upload a <strong>PDF</strong> or <strong>photo/scan</strong> of a CBC / LFT lab report (local RapidOCR + PDF parser), paste text, or enter values manually.
+        </p>
+
+        <label class="dropzone" id="labDropzone" style="padding: 18px;">
+          <input type="file" id="labFileInput" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt" />
+          <div style="font-weight: 600;">Upload Lab Report (PDF, JPG, PNG, TXT)</div>
+          <div id="labFileName" style="color: var(--accent); font-size: 0.82rem; margin-top: 4px;"></div>
+        </label>
+        <button class="btn" id="analyzeLabFileBtn" disabled onclick="analyzeLabFile()">Extract &amp; Analyze Lab File</button>
+
+        <hr style="border-color: var(--border); margin: 18px 0;" />
+
+        <div style="font-weight: 600; font-size: 0.92rem;">Or Paste Lab Report Text / Try Real Clinical Presets</div>
+        <div class="presets">
+          <button class="btn-secondary" onclick="loadPreset('anemia')">Preset: Iron-Deficiency Anemia</button>
+          <button class="btn-secondary" onclick="loadPreset('jaundice')">Preset: Obstructive Jaundice</button>
+          <button class="btn-secondary" onclick="loadPreset('both')">Preset: Both Anemia + Jaundice</button>
+          <button class="btn-secondary" onclick="loadPreset('healthy')">Preset: Normal CBC + LFT</button>
+        </div>
+        <textarea id="labTextInput" rows="5" placeholder="Paste CBC / LFT report text here (e.g., Hemoglobin: 8.9 g/dL, MCV: 71 fL, Total Bilirubin: 4.2 mg/dL...)"></textarea>
+        <button class="btn" onclick="analyzeLabText()">Analyze Pasted Report Text</button>
+
+        <hr style="border-color: var(--border); margin: 18px 0;" />
+
+        <div style="font-weight: 600; font-size: 0.92rem;">Or Enter Key Biomarkers Directly</div>
+        <div class="form-grid">
+          <div class="field"><label>Gender</label><select id="mGender"><option value="">Unspecified</option><option value="Female">Female</option><option value="Male">Male</option></select></div>
+          <div class="field"><label>Age (yrs)</label><input type="number" id="mAge" step="1" placeholder="35" /></div>
+          <div class="field"><label>Hemoglobin (g/dL)</label><input type="number" id="mHb" step="0.1" placeholder="13.5" /></div>
+          <div class="field"><label>MCV (fL)</label><input type="number" id="mMcv" step="0.1" placeholder="88" /></div>
+          <div class="field"><label>MCH (pg)</label><input type="number" id="mMch" step="0.1" placeholder="29" /></div>
+          <div class="field"><label>MCHC (g/dL)</label><input type="number" id="mMchc" step="0.1" placeholder="33.5" /></div>
+          <div class="field"><label>Total Bilirubin (mg/dL)</label><input type="number" id="mTbil" step="0.1" placeholder="0.8" /></div>
+          <div class="field"><label>Direct Bilirubin (mg/dL)</label><input type="number" id="mDbil" step="0.1" placeholder="0.2" /></div>
+          <div class="field"><label>SGPT / ALT (U/L)</label><input type="number" id="mAlt" step="1" placeholder="28" /></div>
+          <div class="field"><label>SGOT / AST (U/L)</label><input type="number" id="mAst" step="1" placeholder="26" /></div>
+          <div class="field"><label>Alk Phos (U/L)</label><input type="number" id="mAlp" step="1" placeholder="85" /></div>
+          <div class="field"><label>Albumin (g/dL)</label><input type="number" id="mAlb" step="0.1" placeholder="4.2" /></div>
+        </div>
+        <button class="btn" onclick="analyzeLabManual()">Analyze Manual Biomarkers</button>
+      </div>
+
+      <div class="card">
+        <h2>Lab Report Screening Results</h2>
+        <div id="labResultEmpty" style="color: var(--muted); font-size: 0.9rem;">
+          Upload a lab report (PDF/Image), paste text, or fill in biomarkers to view Anemia &amp; Jaundice predictions and reference-range flagging.
+        </div>
+        <div id="labResultBody" class="hidden"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    let selectedEyeFile = null;
+    let selectedLabFile = null;
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      ['eye', 'lab'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+      });
+    }
+
+    const eyeInput = document.getElementById('eyeFileInput');
+    eyeInput.addEventListener('change', (e) => {
+      if (!e.target.files.length) return;
+      selectedEyeFile = e.target.files[0];
+      document.getElementById('eyeOrigPreview').src = URL.createObjectURL(selectedEyeFile);
+      document.getElementById('eyeRoiPreview').src = '';
+      document.getElementById('eyePreviewRow').classList.remove('hidden');
+      document.getElementById('analyzeEyeBtn').disabled = false;
+    });
+
+    const labInput = document.getElementById('labFileInput');
+    labInput.addEventListener('change', (e) => {
+      if (!e.target.files.length) return;
+      selectedLabFile = e.target.files[0];
+      document.getElementById('labFileName').textContent = 'Selected: ' + selectedLabFile.name;
+      document.getElementById('analyzeLabFileBtn').disabled = false;
+    });
+
+    function colorForRisk(risk) {
+      if (risk === 'High') return 'var(--high)';
+      if (risk === 'Moderate') return 'var(--mod)';
+      if (risk === 'Low') return 'var(--low)';
+      return '#64748b';
+    }
+
+    function renderPredictionCards(anemia, jaundice) {
+      const renderOne = (title, obj) => {
+        const pct = obj.probability !== null && obj.probability !== undefined ? Math.round(obj.probability * 100) : null;
+        const riskClass = (obj.risk_level || 'Not').split(' ')[0];
+        return `
+          <div class="metric-card">
+            <div class="label">${title}</div>
+            <div class="value">${pct !== null ? pct + '%' : 'N/A'}</div>
+            <span class="pill ${riskClass}">${obj.risk_level} Risk</span>
+            ${pct !== null ? `<div class="bar-bg"><div class="bar-fill" style="width:${pct}%; background:${colorForRisk(obj.risk_level)}"></div></div>` : ''}
+            <div style="font-size:0.78rem; color:var(--muted); margin-top:8px;">${obj.severity_note || obj.model || ''}</div>
+            ${obj.morphology ? `<div style="font-size:0.78rem; color:#93c5fd; margin-top:4px;">${obj.morphology}</div>` : ''}
+            ${obj.bilirubin_pattern ? `<div style="font-size:0.78rem; color:#fcd34d; margin-top:4px;">${obj.bilirubin_pattern}</div>` : ''}
+          </div>
+        `;
+      };
+      return `<div class="result-cards">${renderOne('Anemia Detection', anemia)}${renderOne('Jaundice Detection', jaundice)}</div>`;
+    }
+
+    async function analyzeEye() {
+      if (!selectedEyeFile) return;
+      const btn = document.getElementById('analyzeEyeBtn');
+      btn.disabled = true;
+      btn.textContent = 'Analyzing...';
+      try {
+        const fd = new FormData();
+        fd.append('file', selectedEyeFile);
+        const resp = await fetch('/api/predict/eye', { method: 'POST', body: fd });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.detail || 'Error');
+
+        if (data.roi_overlay_data_url) {
+          document.getElementById('eyeRoiPreview').src = data.roi_overlay_data_url;
+        }
+        const diag = data.visual_diagnostics || {};
+        const html = `
+          ${renderPredictionCards(data.anemia, data.jaundice)}
+          <h3 style="font-size:0.95rem; margin: 12px 0 6px;">Clinical Colorimetric Findings</h3>
+          <ul class="findings">${(data.clinical_findings || []).map(f => `<li>${f}</li>`).join('')}</ul>
+          <table>
+            <tr><th>Eye Biomarker Metric</th><th>Measured Value</th></tr>
+            <tr><td>Conjunctiva Redness (CIELAB a*)</td><td>${diag.conjunctiva_redness_a_star}</td></tr>
+            <tr><td>Conjunctiva Erythema Index</td><td>${diag.conjunctiva_erythema_index}</td></tr>
+            <tr><td>Conjunctiva Red Channel Ratio</td><td>${diag.conjunctiva_red_ratio}</td></tr>
+            <tr><td>Sclera Yellowness (CIELAB b* mean / p90)</td><td>${diag.sclera_yellowness_b_star} / ${diag.sclera_b_star_p90}</td></tr>
+            <tr><td>Sclera Yellow Index</td><td>${diag.sclera_yellow_index}</td></tr>
+            <tr><td>Sclera Yellow-Hue Pixel %</td><td>${diag.sclera_yellow_pixel_pct}%</td></tr>
+          </table>
+          <div class="disclaimer">${data.disclaimer}</div>
+        `;
+        document.getElementById('eyeResultEmpty').classList.add('hidden');
+        const body = document.getElementById('eyeResultBody');
+        body.innerHTML = html;
+        body.classList.remove('hidden');
+      } catch (err) {
+        alert('Analysis failed: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Analyze Eye Image';
+      }
+    }
+
+    function renderLabResult(data) {
+      const rows = Object.entries(data.biomarkers || {})
+        .filter(([, v]) => v.value !== null)
+        .map(([k, v]) => `<tr><td>${k}</td><td><strong>${v.value}</strong> ${v.unit}</td><td>${v.reference} ${v.unit}</td><td class="status-${v.status}">${v.status}</td></tr>`)
+        .join('');
+      const html = `
+        <div style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">
+          Extraction: <strong>${data.extraction_method}</strong> |
+          Gender: <strong>${data.demographics?.gender || 'Unspecified'}</strong> |
+          Age: <strong>${data.demographics?.age ?? 'Unspecified'}</strong>
+        </div>
+        ${renderPredictionCards(data.anemia, data.jaundice)}
+        <h3 style="font-size:0.95rem; margin: 10px 0 6px;">Extracted Biomarkers</h3>
+        ${rows ? `<table><tr><th>Test</th><th>Result</th><th>Reference</th><th>Status</th></tr>${rows}</table>` : '<p style="color:var(--muted); font-size:0.85rem;">No recognized numeric biomarkers were extracted.</p>'}
+        <div class="disclaimer">${data.disclaimer}</div>
+      `;
+      document.getElementById('labResultEmpty').classList.add('hidden');
+      const body = document.getElementById('labResultBody');
+      body.innerHTML = html;
+      body.classList.remove('hidden');
+    }
+
+    async function analyzeLabFile() {
+      if (!selectedLabFile) return;
+      const btn = document.getElementById('analyzeLabFileBtn');
+      btn.disabled = true;
+      btn.textContent = 'Running OCR & Analysis...';
+      try {
+        const fd = new FormData();
+        fd.append('file', selectedLabFile);
+        const resp = await fetch('/api/predict/lab-file', { method: 'POST', body: fd });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.detail || 'Error');
+        renderLabResult(data);
+      } catch (err) {
+        alert('Lab file analysis failed: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Extract & Analyze Lab File';
+      }
+    }
+
+    async function analyzeLabText() {
+      const txt = document.getElementById('labTextInput').value.trim();
+      if (!txt) return alert('Please paste or select a preset lab report first.');
+      const fd = new FormData();
+      fd.append('report_text', txt);
+      const resp = await fetch('/api/predict/lab-text', { method: 'POST', body: fd });
+      const data = await resp.json();
+      if (!resp.ok) return alert(data.detail || 'Error');
+      renderLabResult(data);
+    }
+
+    async function analyzeLabManual() {
+      const numOrNull = (id) => {
+        const v = document.getElementById(id).value;
+        return v === '' ? null : parseFloat(v);
+      };
+      const payload = {
+        gender: document.getElementById('mGender').value || null,
+        age: numOrNull('mAge'),
+        hemoglobin: numOrNull('mHb'),
+        mcv: numOrNull('mMcv'),
+        mch: numOrNull('mMch'),
+        mchc: numOrNull('mMchc'),
+        total_bilirubin: numOrNull('mTbil'),
+        direct_bilirubin: numOrNull('mDbil'),
+        sgpt_alt: numOrNull('mAlt'),
+        sgot_ast: numOrNull('mAst'),
+        alkaline_phosphatase: numOrNull('mAlp'),
+        albumin: numOrNull('mAlb'),
+      };
+      const resp = await fetch('/api/predict/lab-manual', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await resp.json();
+      if (!resp.ok) return alert(data.detail || 'Error');
+      renderLabResult(data);
+    }
+
+    function loadPreset(kind) {
+      const presets = {
+        anemia: `Patient Age: 28 Years | Gender: Female\nCOMPLETE BLOOD COUNT (CBC)\nHemoglobin: 8.6 g/dL\nRBC: 3.7 M/uL\nHCT: 27.4 %\nMCV: 71.2 fL\nMCH: 22.8 pg\nMCHC: 30.1 g/dL\nTotal Bilirubin: 0.7 mg/dL\nDirect Bilirubin: 0.2 mg/dL`,
+        jaundice: `Patient Age: 46 Years | Gender: Male\nLIVER FUNCTION TEST (LFT)\nTotal Bilirubin: 5.4 mg/dL\nDirect Bilirubin: 3.6 mg/dL\nAlkaline Phosphatase: 285 U/L\nSGPT (ALT): 142 U/L\nSGOT (AST): 118 U/L\nTotal Proteins: 6.4 g/dL\nAlbumin: 3.2 g/dL\nA/G Ratio: 1.0`,
+        both: `Patient Age: 34 Years | Gender: Female\nCBC & LIVER PANEL\nHemoglobin: 9.1 g/dL\nMCV: 89.5 fL\nMCH: 28.0 pg\nMCHC: 32.1 g/dL\nTotal Bilirubin: 3.9 mg/dL\nDirect Bilirubin: 0.6 mg/dL\nSGOT (AST): 68 U/L\nSGPT (ALT): 52 U/L\nAlbumin: 3.8 g/dL`,
+        healthy: `Patient Age: 30 Years | Gender: Male\nCOMPLETE BLOOD COUNT & LFT\nHemoglobin: 15.1 g/dL\nMCV: 88.0 fL\nMCH: 30.2 pg\nMCHC: 34.0 g/dL\nTotal Bilirubin: 0.7 mg/dL\nDirect Bilirubin: 0.18 mg/dL\nAlkaline Phosphatase: 78 U/L\nSGPT (ALT): 24 U/L\nSGOT (AST): 22 U/L\nAlbumin: 4.4 g/dL`
+      };
+      document.getElementById('labTextInput').value = presets[kind] || '';
+    }
+
+    async function loadMetadata() {
+      const el = document.getElementById('metadataContainer');
+      try {
+        const resp = await fetch('/api/metadata');
+        const data = await resp.json();
+        const dsRows = Object.entries(data.datasets || {}).map(([k, d]) => `
+          <tr>
+            <td><strong>${d.name}</strong><br><small style="color:var(--muted)">${d.origin || ''}</small></td>
+            <td>${d.records ?? d.total_images ?? '-'}</td>
+            <td><a href="${d.source}" target="_blank" style="color:var(--accent)">Source Link</a></td>
+          </tr>
+        `).join('');
+        const mRows = Object.entries(data.metrics || {}).map(([k, m]) => `
+          <tr>
+            <td><strong>${k}</strong></td>
+            <td>${(m.accuracy * 100).toFixed(1)}%</td>
+            <td>${m.roc_auc.toFixed(3)}</td>
+            <td>${m.f1.toFixed(3)}</td>
+            <td>${(m.sensitivity_recall * 100).toFixed(1)}%</td>
+            <td>${(m.specificity * 100).toFixed(1)}%</td>
+            <td>${m.support}</td>
+          </tr>
+        `).join('');
+        el.innerHTML = `
+          <h3 style="color:var(--text); margin-top:12px;">Real Datasets Used for Training</h3>
+          <table><tr><th>Dataset</th><th>Size</th><th>Origin</th></tr>${dsRows}</table>
+          <h3 style="color:var(--text); margin-top:22px;">Held-Out Test Set Performance</h3>
+          <table><tr><th>Model</th><th>Accuracy</th><th>ROC-AUC</th><th>F1</th><th>Sensitivity</th><th>Specificity</th><th>Test N</th></tr>${mRows}</table>
+        `;
+      } catch (err) {
+        el.textContent = 'Could not load metadata: ' + err.message;
+      }
+    }
+  </script>
+</body>
+</html>

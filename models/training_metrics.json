@@ -1,0 +1,89 @@
+{
+  "lab_anemia": {
+    "accuracy": 1.0,
+    "f1": 1.0,
+    "roc_auc": 1.0,
+    "sensitivity_recall": 1.0,
+    "specificity": 1.0,
+    "confusion_matrix": {
+      "tn": 161,
+      "fp": 0,
+      "fn": 0,
+      "tp": 124
+    },
+    "support": 285,
+    "cv_roc_auc_mean": 1.0,
+    "train_samples": 1136,
+    "test_samples": 285,
+    "features": [
+      "Gender",
+      "Hemoglobin",
+      "MCH",
+      "MCHC",
+      "MCV"
+    ]
+  },
+  "lab_jaundice": {
+    "accuracy": 0.7094,
+    "f1": 0.8023,
+    "roc_auc": 0.7973,
+    "sensitivity_recall": 0.8313,
+    "specificity": 0.4118,
+    "confusion_matrix": {
+      "tn": 14,
+      "fp": 20,
+      "fn": 14,
+      "tp": 69
+    },
+    "support": 117,
+    "cv_roc_auc_mean": 0.741,
+    "train_samples": 466,
+    "test_samples": 117,
+    "features": [
+      "Age",
+      "Gender_Num",
+      "Total_Bilirubin",
+      "Direct_Bilirubin",
+      "Alkaline_Phosphotase",
+      "Alamine_Aminotransferase",
+      "Aspartate_Aminotransferase",
+      "Total_Protiens",
+      "Albumin",
+      "Albumin_and_Globulin_Ratio"
+    ]
+  },
+  "eye_jaundice": {
+    "accuracy": 0.8,
+    "f1": 0.8,
+    "roc_auc": 0.9314,
+    "sensitivity_recall": 0.8667,
+    "specificity": 0.7429,
+    "confusion_matrix": {
+      "tn": 26,
+      "fp": 9,
+      "fn": 4,
+      "tp": 26
+    },
+    "support": 65,
+    "cv_roc_auc_mean": 0.9239,
+    "train_images": 256,
+    "test_images": 65
+  },
+  "eye_anemia": {
+    "accuracy": 0.8182,
+    "f1": 0.7778,
+    "roc_auc": 0.8547,
+    "sensitivity_recall": 0.7778,
+    "specificity": 0.8462,
+    "confusion_matrix": {
+      "tn": 11,
+      "fp": 2,
+      "fn": 2,
+      "tp": 7
+    },
+    "support": 22,
+    "cv_roc_auc_mean": 0.8756,
+    "train_val_images": 196,
+    "test_images": 22
+  }
+}

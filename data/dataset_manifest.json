@@ -1,0 +1,88 @@
+{
+  "anemia_cbc_lab": {
+    "name": "Anemia CBC Clinical Dataset (anemia data from Kaggle.csv)",
+    "source": "https://raw.githubusercontent.com/maladeep/anemia-detection-with-machine-learning/main/anemia%20data%20from%20Kaggle.csv",
+    "origin": "Kaggle Anemia Dataset (Biswa Ranjan Rao) via maladeep/anemia-detection-with-machine-learning",
+    "records": 1421,
+    "columns": [
+      "Gender",
+      "Hemoglobin",
+      "MCH",
+      "MCHC",
+      "MCV",
+      "Result"
+    ],
+    "class_distribution": {
+      "0": 801,
+      "1": 620
+    },
+    "local_path": "data\\raw\\anemia_cbc.csv"
+  },
+  "anemia_dss_lab": {
+    "name": "Anemia Decision Support Clinical CBC Dataset (pjbk/anemia-DSS)",
+    "source": "https://raw.githubusercontent.com/pjbk/anemia-DSS/main/dataset.csv",
+    "origin": "GitHub pjbk/anemia-DSS clinical CBC dataset",
+    "records": 1000,
+    "columns": [
+      "Gender",
+      "Age",
+      "Hb",
+      "RBC",
+      "PCV",
+      "MCV",
+      "MCH",
+      "MCHC",
+      "Decision_Class"
+    ],
+    "local_path": "data\\raw\\anemia_dss.csv"
+  },
+  "jaundice_liver_lab": {
+    "name": "Indian Liver Patient Dataset (ILPD)",
+    "source": "https://archive.ics.uci.edu/ml/machine-learning-databases/00225/Indian%20Liver%20Patient%20Dataset%20(ILPD).csv",
+    "origin": "UCI Machine Learning Repository (ID 225, Andhra Pradesh, India)",
+    "records": 583,
+    "columns": [
+      "Age",
+      "Gender",
+      "Total_Bilirubin",
+      "Direct_Bilirubin",
+      "Alkaline_Phosphotase",
+      "Alamine_Aminotransferase",
+      "Aspartate_Aminotransferase",
+      "Total_Protiens",
+      "Albumin",
+      "Albumin_and_Globulin_Ratio",
+      "Dataset"
+    ],
+    "class_distribution": {
+      "1": 416,
+      "2": 167
+    },
+    "local_path": "data\\raw\\indian_liver_patient.csv"
+  },
+  "jaundice_eye_images": {
+    "name": "Diverse Jaundice Eye Sclera Dataset (Bleachcarte/Jaundice_Dataset)",
+    "source": "https://huggingface.co/datasets/Bleachcarte/Jaundice_Dataset",
+    "origin": "Hugging Face Diverse Jaundice Eye Dataset (healthy vs scleral icterus, CC-BY-NC-4.0)",
+    "split_counts": {
+      "train/Healthy": 141,
+      "train/Jaundice": 115,
+      "test/Healthy": 35,
+      "test/Jaundice": 30
+    },
+    "total_images": 321,
+    "local_path": "data\\raw\\hf_jaundice_eyes"
+  },
+  "anemia_eye_images": {
+    "name": "Eyes-Defy-Anemia Conjunctiva Image Dataset (Yahaira/anemia-eyes)",
+    "source": "https://huggingface.co/datasets/Yahaira/anemia-eyes",
+    "origin": "Dimauro et al. (2022) Eyes-Defy-Anemia (IEEE DataPort DOI: 10.21227/t5s2-4j73)",
+    "split_counts": {
+      "train": 175,
+      "validation": 21,
+      "test": 22
+    },
+    "total_images": 218,
+    "local_path": "data\\raw\\hf_anemia_eyes"
+  }
+}
